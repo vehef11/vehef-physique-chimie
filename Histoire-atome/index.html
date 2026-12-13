@@ -382,14 +382,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-of
 #gen[hidden]{display:none}
 #gen.fade{opacity:0;pointer-events:none}
 #gen canvas{position:absolute;inset:0;width:100%;height:100%}
-#gen .win{position:absolute;inset:0;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
+#gen .win{position:absolute;inset:0}
 #gen .txt{position:absolute;left:9%;right:9%;top:100%;color:#fff;text-align:center;font:500 5.4cqw/1.55 "Avenir Next",Inter,system-ui,sans-serif;text-shadow:0 0 3cqw #000,0 0 1cqw #000}
 #gen h1{margin:0 0 12cqw;font-size:9.5cqw;line-height:1.2;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 #gen h2{margin:0 0 2cqw;font-size:3.8cqw;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ffc766}
 #gen p{margin:0 0 12cqw}
-#gen button{position:absolute;right:4cqw;bottom:4cqw;font:600 3.6cqw system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:1.6cqw 4cqw;cursor:pointer}
+#gen button{position:absolute;right:4cqw;bottom:4cqw;font:600 3.6cqw system-ui,sans-serif;color:#fff;background:#1c1c22;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:1.6cqw 4cqw;cursor:pointer;z-index:2}
 #gen{cursor:default}
-#gen h1,#gen p{color:#fff;text-shadow:0 0 .5cqw #fff,0 0 1.5cqw #ff4fc3,0 0 3.5cqw #ff2bb0,0 0 7cqw #ff0a9c,0 0 12cqw #ff0a9c}
+#gen h1,#gen p{color:#fff;text-shadow:0 0 .5cqw #fff,0 0 2cqw #ff4fc3,0 0 5cqw #ff0a9c}
 #gen p{font-size:6cqw}
 #gen .alien{position:absolute;display:block;left:34cqw;top:100%;right:auto;bottom:auto;width:32cqw;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #gen .alien[hidden]{display:none}
@@ -815,7 +815,7 @@ const S=256,puff=document.createElement('canvas');puff.width=puff.height=S;
 const pg=puff.getContext('2d');
 for(let i=0;i<70;i++){const a=Math.random()*6.283,d=Math.random()*S*.27,r=S*(.08+Math.random()*.14),x=S/2+Math.cos(a)*d,y=S/2+Math.sin(a)*d,gr=pg.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,'rgba(190,198,210,.1)');gr.addColorStop(1,'rgba(190,198,210,0)');pg.fillStyle=gr;pg.fillRect(0,0,S,S)}
-const P=Array.from({length:18},(_,i)=>({y:.05+Math.random()*1,s:.6+Math.random()*.6,ph:Math.random()*6.283,v:.35+Math.random()*.35,amp:.35+Math.random()*.3,rot:Math.random()*6.283,vr:(Math.random()-.5)*.25,al:.16+Math.random()*.2}));
+const P=Array.from({length:5},(_,i)=>({y:.05+Math.random()*1,s:.6+Math.random()*.6,ph:Math.random()*6.283,v:.35+Math.random()*.35,amp:.35+Math.random()*.3,rot:Math.random()*6.283,vr:(Math.random()-.5)*.25,al:.16+Math.random()*.2}));
 let raf=0,t0=0,done=0;
 function frame(ms){
   const t=(ms-t0)/1000,w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,1.5);
