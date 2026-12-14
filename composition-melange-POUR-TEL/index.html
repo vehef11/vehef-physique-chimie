@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Composition d'un mélange — Alu &amp; pâte à modeler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     La page est dessinée à une taille fixe de 466 × 720 px, puis agrandie
+     ou réduite d'un seul bloc pour remplir l'écran. Rien ne se réorganise
+     selon l'écran, donc le texte ne peut pas déborder.
+     Les 2 cm du bas de l'écran restent toujours vides.
+     ===================================================================== */
+  :root{
+    /* deux couleurs principales : menthe / émeraude et corail / pêche */
+    --mint-50:#e9faf4; --mint-100:#d3f4e8; --mint-300:#7ddcbf; --mint-500:#22b892; --mint-700:#13795f;
+    --coral-50:#fff2ea; --coral-100:#ffe2d1; --coral-300:#ffb38a; --coral-500:#f47c4e; --coral-700:#b44e25;
+    --ink:#13282b; --ink-2:#4f6b68; --ink-3:#8aa19e;
+    --surface:#ffffff;
+    --bg-light: linear-gradient(165deg, #f1fbf7 0%, #f7f6f3 55%, #fff4ec 100%);
+    --bottom-gap: calc(2cm + env(safe-area-inset-bottom, 0px));
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background:#0b1416;
+    font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+  }
+  #stage{ position:fixed; left:0; right:0; top:0; bottom:var(--bottom-gap); overflow:hidden; }
+  #app{
+    position:absolute; left:0; top:0; width:466px; height:720px;
+    transform-origin:0 0; display:flex; flex-direction:column; overflow:hidden;
+    background:var(--bg-light);
+  }
+  #app.framed{ border-radius:0; }
+
+  /* ---------------- onglets : contrôle segmenté ---------------- */
+  .tabs-wrap{ flex:0 0 auto; padding:10px 10px 8px; }
+  .tabs{
+    position:relative; display:flex; gap:4px; padding:4px;
+    background:rgba(255,255,255,.75);
+    border:1px solid #e1ece8; border-radius:0;
+    box-shadow:0 4px 14px rgba(19,40,43,.06);
+  }
+  .tab-btn{
+    position:relative;
+    flex:0 0 54px; min-width:0;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.4px;
+    color:var(--ink-2); background:transparent;
+    border:none; border-radius:0;
+    padding:9px 0; cursor:pointer; white-space:nowrap;
+    transition:flex-basis .3s ease, background .3s ease, color .3s ease;
+  }
+  .tab-btn .n{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; }
+  .tab-btn .t{ display:none; }
+  .tab-btn.active{
+    flex:1 1 auto; color:#fff;
+    background:linear-gradient(135deg, var(--mint-500), #1aa6a0);
+    box-shadow:0 6px 16px rgba(34,184,146,.35);
+  }
+  .tab-btn.active .t{ display:inline; }
+  .tab-btn.active .n{
+    display:inline-grid; place-items:center; width:32px; height:32px; font-size:18px;
+    background:rgba(255,255,255,.25); color:#fff;
+  }
+  .tab-btn:not(.active):hover{ background:#eef6f3; }
+
+  /* téléphone : petits textes agrandis (≥ 13 px réels une fois la page réduite) */
+  #app.phone .hint{ font-size:15.5px; top:50px; }
+  #app.phone .restart-btn{ font-size:15.5px; }
+  #app.phone .topbar h1{ font-size:17px; }
+  #app.phone #tab-form .fcard .leg{ font-size:15.5px; }
+  #app.phone .reading h3{ font-size:15.5px; }
+  #app.phone .reading .line{ font-size:15.5px; }
+  #app.phone .result .score{ font-size:16px; }
+  #app.phone .fs-toast{ font-size:16px; }
+  .fs-btn{
+    flex:0 0 46px; width:46px; height:46px; align-self:center; margin-left:2px;
+    display:grid; place-items:center; border-radius:50%;
+    border:none; cursor:pointer; color:#fff;
+    background:linear-gradient(135deg, #3b8bff, #1d5fd6);
+    box-shadow:0 6px 16px rgba(29,95,214,.35);
+  }
+  .fs-btn svg{ width:24px; height:24px; }
+  .fs-btn .shrink{ display:none; }
+  .fs-btn.on .grow{ display:none; }
+  .fs-btn.on .shrink{ display:block; }
+  .fs-toast{
+    position:absolute; left:12px; right:12px; top:64px; z-index:30;
+    background:#1d5fd6; color:#fff; padding:12px 14px;
+    font-size:14.5px; line-height:1.35; font-weight:500;
+    box-shadow:0 8px 22px rgba(29,95,214,.35);
+    opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+  }
+  .fs-toast.show{ opacity:1; transform:translateY(0); }
+
+  .tab{ flex:1 1 auto; min-height:0; position:relative; display:none; }
+  .tab.active{ display:block; }
+
+  /* ---------------- onglet 1 : questions ---------------- */
+  #tab-q{ padding:8px 14px 14px; overflow-y:auto; }
+  #tab-q.active, #tab-form.active{ display:flex; flex-direction:column; }
+  #tab-q .qlist, #tab-form .fcards{ flex:1 1 auto; }
+  #tab-q .qlist li{ flex:1 1 auto; max-height:118px; }
+  #tab-form .fcard{ flex:1 1 auto; max-height:230px; display:flex; flex-direction:column; justify-content:center; }
+  .q-head{ display:flex; align-items:center; gap:14px; margin:18px 4px 30px; }
+  .q-head .ico{
+    width:54px; height:54px; border-radius:0; flex:0 0 auto;
+    display:grid; place-items:center; font-size:30px;
+    background:linear-gradient(135deg, var(--coral-100), var(--mint-100));
+  }
+  .q-head h2{
+    font-family:'Space Grotesk',sans-serif; font-size:31px; font-weight:700; letter-spacing:-0.6px; line-height:1.1;
+    color:var(--ink); margin:0; position:relative;
+  }
+  .q-head h2 .hl{ background:linear-gradient(transparent 58%, rgba(255,179,138,.55) 58%); padding:0 3px; }
+  .qlist{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:11px; }
+  .qlist li{
+    display:flex; gap:13px; align-items:center;
+    font-size:18px; font-weight:500; line-height:1.35; color:var(--ink);
+    border-radius:0; padding:14px 16px 14px 12px;
+  }
+  .qlist li:nth-child(odd){ background:linear-gradient(120deg, var(--mint-100), var(--mint-50)); box-shadow:0 6px 16px rgba(34,184,146,.12); }
+  .qlist li:nth-child(even){ background:linear-gradient(120deg, var(--coral-100), var(--coral-50)); box-shadow:0 6px 16px rgba(244,124,78,.12); }
+  .badge{
+    flex:0 0 auto; width:36px; height:36px; border-radius:50%;
+    display:grid; place-items:center;
+    font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; color:#fff;
+  }
+  .qlist li:nth-child(odd) .badge{ background:linear-gradient(135deg, var(--mint-500), var(--mint-700)); }
+  .qlist li:nth-child(even) .badge{ background:linear-gradient(135deg, var(--coral-500), var(--coral-700)); }
+
+  /* ---------------- onglet 2 : formules ---------------- */
+  #tab-form{ padding:8px 14px 14px; overflow-y:auto; }
+  .fcards{ display:flex; flex-direction:column; gap:14px; }
+  .fcard{ padding:16px 18px 16px; }
+  .fcard:nth-child(odd){ background:linear-gradient(120deg, var(--mint-100), var(--mint-50)); box-shadow:0 6px 16px rgba(34,184,146,.12); }
+  .fcard:nth-child(even){ background:linear-gradient(120deg, var(--coral-100), var(--coral-50)); box-shadow:0 6px 16px rgba(244,124,78,.12); }
+  .fcard h3{ margin:0 0 12px; font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:700; }
+  .fcard:nth-child(odd) h3{ color:var(--mint-700); }
+  .fcard:nth-child(even) h3{ color:var(--coral-700); }
+  .formula{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    font-family:'Space Grotesk',sans-serif; font-size:25px; font-weight:600; color:var(--ink);
+    background:rgba(255,255,255,.75); padding:12px 10px;
+  }
+  .frac{ display:inline-flex; flex-direction:column; align-items:center; line-height:1.15; }
+  .frac .num{ padding:0 8px 4px; }
+  .frac .den{ padding:4px 8px 0; border-top:2.5px solid var(--ink); }
+  .formula sub, .fcard .leg sub{ font-size:.6em; }
+  #tab-form .q-head{ margin:4px 4px 8px; }
+  #tab-form .q-head .ico{ width:42px; height:42px; font-size:23px; }
+  #tab-form .q-head h2{ font-size:26px; }
+  #tab-form .fcards{ gap:10px; }
+  #tab-form .fcard{ padding:9px 14px 9px; }
+  #tab-form .fcard h3{ margin:0 0 5px; font-size:17px; }
+  #tab-form .formula{ padding:4px 10px; font-size:22px; }
+  #tab-form .fcard .leg{ margin-top:6px; font-size:14px; line-height:1.35; }
+  .fnote{ margin:10px 2px 0; font-size:16px; font-weight:600; color:var(--ink); }
+  .fcard .leg{ margin:10px 2px 0; font-size:15px; color:var(--ink-2); line-height:1.4; }
+
+  /* ---------------- onglet 3 : manipulation (sans ombres) ---------------- */
+  #tab-manip{ background:radial-gradient(ellipse at 50% 20%, #12302f, #0a1518); color:#eef6f4; border-radius:0; overflow:hidden; }
+  #scene-container{ position:absolute; inset:0; }
+  #scene-container canvas{ display:block; touch-action:none; }
+  .topbar{ position:absolute; top:10px; left:12px; right:12px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px; pointer-events:none; }
+  .topbar h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; margin:0; color:#eef6f4;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
+    padding:6px 12px; border-radius:8px;
+  }
+  .restart-btn{
+    pointer-events:auto; flex:0 0 auto;
+    font-family:'Space Grotesk',sans-serif; font-size:13.5px; font-weight:600; color:#eef6f4;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22);
+    padding:7px 13px; border-radius:8px; cursor:pointer; white-space:nowrap;
+  }
+  .hint{ position:absolute; top:48px; left:16px; z-index:5; font-size:12.5px; color:#9fc1bb; pointer-events:none; }
+  .reading{
+    position:absolute; right:12px; top:56px; z-index:6; width:196px;
+    background:rgba(13,34,36,.92); border:1px solid rgba(125,220,191,.35);
+    border-radius:0; padding:12px 14px;
+    opacity:0; transform:translateY(-10px); pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .reading.show{ opacity:1; transform:translateY(0); }
+  .reading h3{ font-family:'Space Grotesk',sans-serif; font-size:13.5px; margin:0 0 4px; font-weight:600; color:#a9c4bf; }
+  .reading .big{ font-family:'IBM Plex Mono',monospace; font-size:30px; font-weight:600; color:#7dffd6; line-height:1.1; }
+  .reading .line{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#a9c4bf; margin-top:4px; }
+
+  .dock{
+    position:absolute; left:12px; right:12px; bottom:12px; z-index:8;
+    display:flex; flex-direction:row; gap:10px;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .dock.swapping{ opacity:0; transform:translateY(8px); }
+  .dock .btn{ flex:1 1 0; border-radius:10px; }
+  .btn{
+    font-family:'Space Grotesk',sans-serif; font-size:16.5px; font-weight:600; line-height:1.2;
+    color:#fff; background:linear-gradient(135deg, var(--mint-500), #1aa6a0);
+    border:none; border-radius:0; padding:10px 12px; min-height:56px;
+    cursor:pointer; text-align:center;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn:disabled{ background:#41514f; color:#97aaa6; cursor:default; transform:none; }
+  .btn.secondary{ background:linear-gradient(135deg, var(--coral-500), #ec5f6e); }
+
+  /* étiquettes flottantes V initial / V final (accrochées à l'éprouvette 3D) */
+  .lead-lines{ position:absolute; inset:0; width:100%; height:100%; z-index:6; pointer-events:none; overflow:visible; }
+  .lead-lines .li, .lead-lines .lf{ opacity:0; transition:opacity .35s ease; }
+  .lead-lines.show-i .li, .lead-lines.show-f .lf{ opacity:1; }
+  .tag3d{
+    position:absolute; left:0; top:0; z-index:7;
+    font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:#fff; white-space:nowrap;
+    padding:8px 14px; border-radius:0;
+    opacity:0; transition:opacity .35s ease; pointer-events:none;
+  }
+  .tag3d.show{ opacity:1; }
+  .tag3d sub{ font-size:12px; }
+  #tag-vi{ background:linear-gradient(135deg, var(--mint-500), var(--mint-700)); }
+  #tag-vf{ background:linear-gradient(135deg, var(--coral-500), var(--coral-700)); }
+
+  /* ---------------- onglet 4 : vérification ---------------- */
+  #tab-verif{ padding:6px 12px 12px; display:none; flex-direction:column; gap:10px; overflow:hidden; }
+  #tab-verif.active{ display:flex; }
+  .sl{
+    flex:1 1 0; min-height:0;
+    display:flex; flex-direction:column; justify-content:center; gap:4px;
+    background:var(--surface); border-radius:0;
+    padding:10px 16px 8px;
+    box-shadow:0 6px 18px rgba(19,40,43,.07);
+    border:2px solid transparent;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .sl-title{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk',sans-serif; font-size:17.5px; font-weight:600; color:var(--ink); line-height:1.2; }
+  .sl-title .badge{ width:30px; height:30px; font-size:15px; }
+  .sl:nth-of-type(odd) .badge{ background:linear-gradient(135deg, var(--mint-500), var(--mint-700)); }
+  .sl:nth-of-type(even) .badge{ background:linear-gradient(135deg, var(--coral-500), var(--coral-700)); }
+  .sl-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding-left:40px; }
+  .sl-not{ font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600; color:var(--ink-2); }
+  .sl-val{
+    margin-left:auto;
+    font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; white-space:nowrap;
+    padding:3px 14px; border-radius:0;
+  }
+  .sl:nth-of-type(odd) .sl-val{ color:var(--mint-700); background:var(--mint-50); }
+  .sl:nth-of-type(even) .sl-val{ color:var(--coral-700); background:var(--coral-50); }
+  .sl-val.unset{ opacity:.55; }
+  .sl input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:44px; margin:0; background:transparent; cursor:pointer; touch-action:none;
+    --p:0%; --c1:var(--mint-500);
+  }
+  .sl:nth-of-type(even) input[type=range]{ --c1:var(--coral-500); }
+  .sl input[type=range]:focus{ outline:none; }
+  .sl input[type=range]::-webkit-slider-runnable-track{
+    height:12px; border-radius:0;
+    background:linear-gradient(to right, var(--c1) var(--p), #e7efec var(--p));
+  }
+  .sl input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:34px; height:34px; margin-top:-11px; border-radius:50%;
+    background:#fff; border:4px solid var(--c1);
+    box-shadow:0 3px 10px rgba(19,40,43,.25);
+  }
+  .sl input[type=range]::-moz-range-track{ height:12px; border-radius:0; background:#e7efec; }
+  .sl input[type=range]::-moz-range-progress{ height:12px; border-radius:0; background:var(--c1); }
+  .sl input[type=range]::-moz-range-thumb{ width:28px; height:28px; border-radius:50%; background:#fff; border:4px solid var(--c1); }
+  .sl.ok{ border-color:#2fca62; background:#f0fdf4; }
+  .sl.ko{ border-color:#f0456b; background:#fff3f6; }
+  #check-btn{ flex:0 0 auto; font-size:20px; min-height:58px; border-radius:0; box-shadow:0 8px 20px rgba(34,184,146,.35); }
+
+  /* résultat : bonhomme néon sur fond noir, par-dessus l'onglet */
+  .result{
+    position:absolute; inset:0; z-index:20;
+    background:#030405;
+    display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:24px; overflow:hidden;
+  }
+  /* halo coloré + sol quadrillé façon néon */
+  .result::before{
+    content:""; position:absolute; left:50%; top:38%; width:520px; height:520px; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, color-mix(in srgb, currentColor 30%, transparent) 0%, transparent 62%);
+    animation:halo 1.6s ease-in-out infinite alternate; pointer-events:none;
+  }
+  .result::after{
+    content:""; position:absolute; left:-30%; right:-30%; bottom:-6%; height:34%;
+    background-image:
+      linear-gradient(color-mix(in srgb, currentColor 45%, transparent) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, color-mix(in srgb, currentColor 45%, transparent) 1.5px, transparent 1.5px);
+    background-size:42px 42px;
+    transform:perspective(260px) rotateX(62deg); transform-origin:50% 0;
+    mask-image:linear-gradient(to bottom, transparent, #000 45%);
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 45%);
+    animation:grid 1.2s linear infinite; pointer-events:none; opacity:.8;
+  }
+  .result > *{ position:relative; z-index:1; }
+  .result.show{ display:flex; animation:pop .4s cubic-bezier(.2,.9,.3,1.3); }
+  .result svg{ width:230px; height:230px; display:block; margin:0 auto 22px; overflow:visible; }
+  .result.show svg{ animation: buzz .11s linear infinite, breathe 1.4s ease-in-out infinite alternate; }
+  .result .tube{ fill:none; stroke:currentColor; stroke-width:11; stroke-linecap:round; stroke-linejoin:round; filter:url(#neon); }
+  .result .core{ fill:none; stroke:#fff; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; opacity:.92; }
+  .result .spark{ fill:currentColor; filter:url(#neon); transform-box:fill-box; transform-origin:center; animation:twinkle 1.3s ease-in-out infinite; }
+  .result .spark:nth-of-type(2){ animation-delay:-.45s; } .result .spark:nth-of-type(3){ animation-delay:-.9s; }
+  .result p{
+    margin:0; font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; line-height:1.3; white-space:pre-line;
+    text-shadow:0 0 6px currentColor, 0 0 18px currentColor; color:#fff;
+  }
+  .result .score{
+    display:inline-block; margin-top:12px; padding:5px 14px;
+    font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600;
+    border:1.5px solid currentColor; box-shadow:0 0 12px color-mix(in srgb, currentColor 50%, transparent), inset 0 0 10px color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .result .close{
+    margin-top:26px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600;
+    color:inherit; background:transparent; border:2px solid currentColor; border-radius:0; padding:10px 28px; cursor:pointer;
+    box-shadow:0 0 14px color-mix(in srgb, currentColor 45%, transparent);
+  }
+  @keyframes buzz{
+    0%{ transform:translate(0,0) rotate(0); } 20%{ transform:translate(-2.5px,1.5px) rotate(-1.8deg); }
+    40%{ transform:translate(2px,-2px) rotate(1.5deg); } 60%{ transform:translate(-1.5px,-1px) rotate(-1deg); }
+    80%{ transform:translate(2.5px,1.5px) rotate(1.8deg); } 100%{ transform:translate(0,0) rotate(0); }
+  }
+  @keyframes breathe{ from{ filter:brightness(1); } to{ filter:brightness(1.35); } }
+  @keyframes halo{ from{ opacity:.65; transform:translate(-50%,-50%) scale(.92); } to{ opacity:1; transform:translate(-50%,-50%) scale(1.06); } }
+  @keyframes grid{ from{ background-position:0 0, 0 0; } to{ background-position:0 42px, 0 0; } }
+  @keyframes twinkle{ 0%,100%{ opacity:.2; transform:scale(.6) rotate(0); } 50%{ opacity:1; transform:scale(1.15) rotate(45deg); } }
+
+  /* ---------------- dinosaure zombie ---------------- */
+  .zombie-layer{ position:absolute; inset:0; z-index:9; pointer-events:none; overflow:hidden; display:none; }
+  .zombie-layer.on{ display:block; }
+  .zombie-layer canvas{ position:absolute; inset:0; width:100%; height:100%; }
+  #dino-side{ position:absolute; left:0; top:0; width:300px; height:193px; overflow:visible; transform-origin:50% 50%; }
+
+  .screamer{
+    position:absolute; inset:0; z-index:1000; display:none;
+    background:#000; overflow:hidden;
+  }
+  .screamer.on{ display:block; }
+  .screamer .fog{ position:absolute; border-radius:50%; filter:blur(30px); opacity:.55; animation:drift 3s ease-in-out infinite alternate; }
+  .screamer .f1{ width:520px; height:520px; left:-190px; top:-150px; background:radial-gradient(circle, rgba(70,190,130,.55), transparent 65%); }
+  .screamer .f2{ width:600px; height:600px; right:-230px; top:70px; background:radial-gradient(circle, rgba(70,140,220,.5), transparent 65%); animation-delay:-1.2s; }
+  .screamer .f3{ width:560px; height:450px; left:-70px; bottom:-220px; background:radial-gradient(circle, rgba(140,150,150,.55), transparent 65%); animation-delay:-2s; }
+  .screamer svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .screamer.on svg{ animation: scream-pop .12s cubic-bezier(.2,1.6,.4,1) both, scream-shake .07s linear .12s 6; }
+  .screamer .vig{ position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 55%, transparent 35%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.92) 100%),
+               radial-gradient(ellipse at 50% 100%, rgba(150,0,0,.35), transparent 55%); }
+  @keyframes scream-pop{ from{ transform:scale(.25); } to{ transform:scale(1); } }
+  @keyframes scream-shake{
+    0%{ transform:translate(0,0) scale(1.03); } 25%{ transform:translate(-9px,6px) scale(1.05); }
+    50%{ transform:translate(8px,-7px) scale(1.03); } 75%{ transform:translate(-6px,-5px) scale(1.06); }
+    100%{ transform:translate(0,0) scale(1.03); }
+  }
+  @keyframes drift{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(30px,-22px) scale(1.12); } }
+  @keyframes pop{ from{ transform:scale(.9); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  @keyframes flicker{ 0%,46%,48%,73%,100%{ opacity:1; } 47%{ opacity:.55; } 72%{ opacity:.85; } }
+  @media (prefers-reduced-motion: reduce){ *{ transition-duration:.01ms !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<!-- tête de face du dinosaure zombie (utilisée par le demi-tour et par l'écran de frayeur) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="df-skin" cx=".5" cy=".38" r=".7">
+      <stop offset="0" stop-color="#83917a"/><stop offset=".5" stop-color="#58654f"/><stop offset="1" stop-color="#232a1f"/>
+    </radialGradient>
+    <radialGradient id="df-jaw" cx=".5" cy=".2" r=".9">
+      <stop offset="0" stop-color="#5e6b55"/><stop offset="1" stop-color="#1d231a"/>
+    </radialGradient>
+    <radialGradient id="df-mouth" cx=".5" cy=".55" r=".6">
+      <stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#2a0303"/><stop offset="1" stop-color="#6a0a0a"/>
+    </radialGradient>
+    <linearGradient id="df-tooth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9a676"/><stop offset=".35" stop-color="#efe6c6"/><stop offset="1" stop-color="#fffbea"/>
+    </linearGradient>
+    <linearGradient id="df-tooth-low" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#b9a676"/><stop offset=".35" stop-color="#efe6c6"/><stop offset="1" stop-color="#fffbea"/>
+    </linearGradient>
+    <linearGradient id="df-blood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d40d0d"/><stop offset="1" stop-color="#5c0000"/>
+    </linearGradient>
+    <radialGradient id="df-eye" cx=".45" cy=".45" r=".6">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b8f6ff"/><stop offset="1" stop-color="#2fb4ff"/>
+    </radialGradient>
+    <filter id="df-rot" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .1  0 0 0 0 .12  0 0 0 0 .08  0 0 0 -2.6 1.45" result="spots"/>
+      <feComposite in="spots" in2="SourceGraphic" operator="in" result="sp"/>
+      <feTurbulence type="turbulence" baseFrequency="0.9" numOctaves="2" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0" result="grain"/>
+      <feComposite in="grain" in2="SourceGraphic" operator="in" result="gr"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sp"/><feMergeNode in="gr"/></feMerge>
+    </filter>
+    <filter id="df-glow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="4" result="b1"/><feGaussianBlur stdDeviation="14" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="df-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".55" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="df-soft"><feGaussianBlur stdDeviation="10"/></filter>
+
+    <symbol id="dino-face" viewBox="0 0 400 480">
+      <!-- cou -->
+      <path d="M30 480 C52 404 102 382 200 382 C298 382 348 404 370 480 Z" fill="#1b2117"/>
+      <!-- mâchoire inférieure -->
+      <path d="M60 220 C64 362 126 466 200 474 C274 466 336 362 340 220 L312 230 C304 338 262 412 200 418 C138 412 96 338 88 230 Z" fill="url(#df-jaw)" filter="url(#df-rot)"/>
+      <!-- gueule -->
+      <path d="M88 230 C96 338 138 412 200 418 C262 412 304 338 312 230 C268 250 132 250 88 230 Z" fill="url(#df-mouth)"/>
+      <ellipse cx="200" cy="315" rx="55" ry="45" fill="#000" filter="url(#df-soft)"/>
+      <path d="M138 382 C160 342 240 342 262 382 C240 406 160 406 138 382 Z" fill="#6a1212"/>
+      <path d="M200 352 L200 398" stroke="#3a0606" stroke-width="3"/>
+      <!-- dents du bas (générées) -->
+      <g id="df-low"></g>
+      <!-- crâne -->
+      <path d="M50 202 C44 108 118 28 200 26 C282 28 356 108 350 202 C346 224 322 238 300 240 C260 248 140 248 100 240 C78 238 54 224 50 202 Z" fill="url(#df-skin)" filter="url(#df-rot)"/>
+      <path d="M50 202 C44 108 118 28 200 26 C282 28 356 108 350 202 C346 224 322 238 300 240 C260 248 140 248 100 240 C78 238 54 224 50 202 Z" fill="url(#df-shade)"/>
+      <!-- plaie avec os à nu -->
+      <path d="M62 168 C76 152 102 156 106 176 C100 196 76 200 66 188 Z" fill="#170f0c"/>
+      <path d="M72 170 C80 176 92 176 98 172 M70 182 C80 188 92 188 99 184" stroke="#ddd3b2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M62 168 C76 152 102 156 106 176" stroke="#8a0c0c" stroke-width="2.5" fill="none"/>
+      <!-- craquelures -->
+      <path d="M200 40 L192 70 L204 92 L196 118 M250 60 L262 86 L254 104 M150 62 L140 90 L150 104 M300 170 l18 10 l6 18" stroke="#1e241a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- arcades sourcilières -->
+      <path d="M86 118 C120 88 168 96 184 126 C160 118 120 120 90 136 Z" fill="#20271c"/>
+      <path d="M314 118 C280 88 232 96 216 126 C240 118 280 120 310 136 Z" fill="#20271c"/>
+      <!-- orbites + yeux bleus lumineux -->
+      <ellipse cx="138" cy="146" rx="38" ry="26" fill="#3a0505"/>
+      <ellipse cx="262" cy="146" rx="38" ry="26" fill="#3a0505"/>
+      <ellipse cx="138" cy="146" rx="33" ry="22" fill="#070a0b"/>
+      <ellipse cx="262" cy="146" rx="33" ry="22" fill="#070a0b"/>
+      <g class="df-eyes" filter="url(#df-glow)">
+        <ellipse cx="138" cy="146" rx="25" ry="15" fill="url(#df-eye)"/>
+        <ellipse cx="262" cy="146" rx="25" ry="15" fill="url(#df-eye)"/>
+      </g>
+      <ellipse cx="138" cy="146" rx="4" ry="13" fill="#02070a"/>
+      <ellipse cx="262" cy="146" rx="4" ry="13" fill="#02070a"/>
+      <!-- naseaux -->
+      <ellipse cx="174" cy="196" rx="11" ry="6" fill="#0e110c" transform="rotate(-15 174 196)"/>
+      <ellipse cx="226" cy="196" rx="11" ry="6" fill="#0e110c" transform="rotate(15 226 196)"/>
+      <!-- dents du haut + sang (générés) -->
+      <g id="df-up"></g>
+      <g id="df-blood"></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+<div id="app">
+  <div class="tabs-wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" data-tab="q" role="tab" aria-label="1 Questions"><span class="n">1</span><span class="t">Questions</span></button>
+      <button class="tab-btn" data-tab="form" role="tab" aria-label="2 Formules"><span class="n">2</span><span class="t">Formules</span></button>
+      <button class="tab-btn" data-tab="manip" role="tab" aria-label="3 Manipulation"><span class="n">3</span><span class="t">Manipulation</span></button>
+      <button class="tab-btn" data-tab="verif" role="tab" aria-label="4 Vérification"><span class="n">4</span><span class="t">Vérification</span></button>
+      <button class="fs-btn" id="fs-btn" type="button" aria-label="Plein écran" title="Plein écran">
+        <svg class="grow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      </button>
+    </nav>
+  </div>
+  <div class="fs-toast" id="fs-toast" role="status">Le plein écran n'est pas possible ici (iPhone ou aperçu intégré). Ouvre la page directement dans le navigateur, ou ajoute-la à l'écran d'accueil.</div>
+
+  <!-- ================= ONGLET 1 : QUESTIONS ================= -->
+  <section class="tab" id="tab-q">
+    <div class="q-head"><span class="ico" aria-hidden="true">🧪</span><h2><span class="hl">Les questions à faire</span></h2></div>
+    <ol class="qlist">
+      <li><span class="badge">1</span><span>Noter les 4 résultats de mesure.</span></li>
+      <li><span class="badge">2</span><span>Calculer la masse totale du mélange.</span></li>
+      <li><span class="badge">3</span><span>Calculer le volume total du mélange.</span></li>
+      <li><span class="badge">4</span><span>Calculer la proportion massique des boules roses.</span></li>
+      <li><span class="badge">5</span><span>Calculer la proportion volumique des boules d'alu.</span></li>
+    </ol>
+  </section>
+
+  <!-- ================= ONGLET 2 : FORMULES ================= -->
+  <section class="tab" id="tab-form">
+    <div class="q-head"><span class="ico" aria-hidden="true">📐</span><h2><span class="hl">Calculer une proportion</span></h2></div>
+    <div class="fcards">
+      <div class="fcard">
+        <h3>En nombre d'unités</h3>
+        <div class="formula"><span>P(X) =</span><span class="frac"><span class="num">N(X)</span><span class="den">N<sub>total</sub></span></span><span>× 100</span></div>
+        <p class="leg">N(X) : nombre d'objets X<br>N<sub>total</sub> : nombre total d'objets du mélange</p>
+      </div>
+      <div class="fcard">
+        <h3>En masse</h3>
+        <div class="formula"><span>P<sub>mass</sub>(X) =</span><span class="frac"><span class="num">m(X)</span><span class="den">m<sub>totale</sub></span></span><span>× 100</span></div>
+        <p class="leg">m(X) : masse de l'ensemble des objets X<br>m<sub>totale</sub> : masse du mélange</p>
+      </div>
+      <div class="fcard">
+        <h3>En volume</h3>
+        <div class="formula"><span>P<sub>vol</sub>(X) =</span><span class="frac"><span class="num">V(X)</span><span class="den">V<sub>total</sub></span></span><span>× 100</span></div>
+        <p class="leg">V(X) : volume de l'ensemble des objets X<br>V<sub>total</sub> : volume du mélange</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ONGLET 3 : MANIPULATION ================= -->
+  <section class="tab" id="tab-manip">
+    <div id="scene-container"></div>
+    <div class="topbar">
+      <h1>Composition d'un mélange</h1>
+      <button class="restart-btn" id="restart-btn">↻ Recommencer</button>
+    </div>
+    <div class="hint">glisser pour tourner · pincer pour zoomer</div>
+    <div class="reading" id="reading-panel">
+      <h3 id="reading-title">Mesure</h3>
+      <div class="big" id="reading-big">0 g</div>
+      <div class="line" id="reading-line1"></div>
+      <div class="line" id="reading-line2"></div>
+    </div>
+
+    <!-- étiquettes flottantes de la mesure de volume -->
+    <svg class="lead-lines" id="lead-lines" aria-hidden="true">
+      <g class="li"><line id="lead-vi" stroke="#7ddcbf" stroke-width="2.5" stroke-dasharray="5 4"/><circle id="dot-vi" r="5" fill="#7ddcbf"/></g>
+      <g class="lf"><line id="lead-vf" stroke="#ffb38a" stroke-width="2.5" stroke-dasharray="5 4"/><circle id="dot-vf" r="5" fill="#ffb38a"/></g>
+    </svg>
+    <div class="tag3d" id="tag-vi">V<sub>initial</sub><span id="tag-vi-val"> = 50 mL</span></div>
+    <div class="tag3d" id="tag-vf">V<sub>final</sub><span id="tag-vf-val"> = 52 mL</span></div>
+
+
+    <!-- dinosaure zombie (apparaît après « Reculer la vue ») -->
+    <div class="zombie-layer" id="zombie-layer">
+      <canvas id="zombie-fog"></canvas>
+      <svg id="dino-side" viewBox="0 0 420 270" aria-hidden="true">
+        <defs>
+          <linearGradient id="dz-skin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7c8c74"/><stop offset=".55" stop-color="#58664f"/><stop offset="1" stop-color="#36402f"/>
+          </linearGradient>
+          <linearGradient id="dz-skin-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4c5844"/><stop offset="1" stop-color="#262d21"/>
+          </linearGradient>
+          <filter id="dz-rot" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 .12  0 0 0 0 .14  0 0 0 0 .09  0 0 0 -2.4 1.35" result="spots"/>
+            <feComposite in="spots" in2="SourceGraphic" operator="in" result="sp"/>
+            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sp"/></feMerge>
+          </filter>
+          <filter id="dz-glow" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="3" result="b1"/><feGaussianBlur stdDeviation="8" result="b2"/>
+            <feMerge><feMergeNode in="b2"/><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="dz-all">
+          <!-- jambe du fond -->
+          <g id="dz-legB">
+            <path d="M183 148 C171 176 179 202 197 208 C215 204 223 180 217 150 Z" fill="url(#dz-skin-far)"/>
+            <path d="M191 202 L185 242 L203 244 L209 204 Z" fill="#2a3125"/>
+            <path d="M175 240 L215 240 C221 242 223 248 219 252 L173 253 C169 248 170 243 175 240 Z" fill="#20261c"/>
+          </g>
+          <!-- queue -->
+          <g id="dz-tail">
+            <path d="M140 105 C100 100 55 108 4 132 C2 136 6 138 12 137 C60 128 104 132 146 152 Z" fill="url(#dz-skin)" filter="url(#dz-rot)"/>
+            <path d="M70 118 l6 9 M88 114 l5 10 M106 112 l4 10" stroke="#20261c" stroke-width="2"/>
+          </g>
+          <!-- corps -->
+          <path d="M130 112 C160 80 240 72 290 92 C318 104 322 142 302 168 C278 196 196 200 152 180 C126 166 116 132 130 112 Z" fill="url(#dz-skin)" filter="url(#dz-rot)"/>
+          <!-- côtes à nu -->
+          <path d="M196 118 C214 106 248 110 258 128 C252 152 214 158 198 144 C192 136 192 126 196 118 Z" fill="#1c1f18"/>
+          <path d="M206 120 C212 132 212 142 207 150 M218 115 C225 130 225 144 219 154 M231 114 C238 129 238 144 232 155 M244 118 C250 130 249 142 244 150" stroke="#ddd5b8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M196 118 C214 106 248 110 258 128" stroke="#7a1010" stroke-width="2" fill="none"/>
+          <!-- coutures / plaies -->
+          <path d="M150 150 l30 6 M156 145 l-2 10 M164 147 l-2 10 M172 149 l-2 10" stroke="#1b1f17" stroke-width="2"/>
+          <!-- bras -->
+          <path d="M292 130 C300 136 306 142 312 150 L306 153 C300 146 292 140 286 136 Z" fill="#45513f"/>
+          <!-- tête -->
+          <g id="dz-head">
+            <path d="M276 92 C292 70 308 56 326 50 L346 74 C330 86 316 104 302 122 Z" fill="url(#dz-skin)" filter="url(#dz-rot)"/>
+            <path d="M348 68 L404 64 L400 72 L352 78 Z" fill="#3a0606"/>
+            <path d="M346 70 L404 66 C401 78 384 88 352 88 C346 82 344 76 346 70 Z" fill="#46523f"/>
+            <path d="M318 38 C342 24 384 26 406 42 C414 49 412 60 402 64 L352 70 C338 70 322 62 316 52 Z" fill="url(#dz-skin)" filter="url(#dz-rot)"/>
+            <path id="dz-teeth" d="M356 69 l3 7 l3 -7 M366 68 l3 8 l3 -8 M376 67 l3 7 l3 -7 M386 66 l3 8 l3 -8 M396 65 l2 6 l2 -6" fill="#e9e0c4" stroke="#e9e0c4" stroke-width="1"/>
+            <path d="M360 70 l1 9 M380 68 l1 11" stroke="#a00000" stroke-width="2" stroke-linecap="round"/>
+            <path d="M360 37 L386 35 L382 41 L362 42 Z" fill="#20261c"/>
+            <circle cx="372" cy="46" r="7" fill="#0b1418"/>
+            <circle id="dz-eye" cx="372" cy="46" r="5" fill="#8ff0ff" filter="url(#dz-glow)"/>
+            <circle cx="398" cy="49" r="2" fill="#1b1f17"/>
+          </g>
+          <!-- jambe de devant -->
+          <g id="dz-legF">
+            <path d="M218 150 C206 178 214 204 232 210 C250 206 258 182 252 152 Z" fill="url(#dz-skin)" filter="url(#dz-rot)"/>
+            <path d="M226 204 L220 244 L238 246 L244 206 Z" fill="#3c4636"/>
+            <path d="M210 242 L250 242 C256 244 258 250 254 254 L208 255 C204 250 205 245 210 242 Z" fill="#2c3427"/>
+            <path d="M252 246 l8 4 M246 252 l9 3" stroke="#d8cfb0" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="dock" id="dock"></div>
+  </section>
+
+  <!-- ================= ONGLET 4 : VÉRIFICATION ================= -->
+  <section class="tab" id="tab-verif">
+    <div class="sl" data-key="mTot">
+      <div class="sl-title"><span class="badge">2</span>Masse totale du mélange</div>
+      <div class="sl-row"><span class="sl-not"></span><span class="sl-val unset">? g</span></div>
+      <input type="range" aria-label="Masse totale du mélange">
+    </div>
+    <div class="sl" data-key="vTot">
+      <div class="sl-title"><span class="badge">3</span>Volume total du mélange</div>
+      <div class="sl-row"><span class="sl-not"></span><span class="sl-val unset">? mL</span></div>
+      <input type="range" aria-label="Volume total du mélange">
+    </div>
+    <div class="sl" data-key="pMassRose">
+      <div class="sl-title"><span class="badge">4</span>Proportion massique des boules roses</div>
+      <div class="sl-row"><span class="sl-not">P<sub>mass</sub>(rose) =</span><span class="sl-val unset">? %</span></div>
+      <input type="range" aria-label="Proportion massique des boules roses">
+    </div>
+    <div class="sl" data-key="pVolAlu">
+      <div class="sl-title"><span class="badge">5</span>Proportion volumique des boules d'alu</div>
+      <div class="sl-row"><span class="sl-not">P<sub>vol</sub>(alu) =</span><span class="sl-val unset">? %</span></div>
+      <input type="range" aria-label="Proportion volumique des boules d'alu">
+    </div>
+    <button type="button" class="btn" id="check-btn">Vérifier</button>
+
+    <div class="result" id="result" aria-live="polite">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <filter id="neon" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="b1"/>
+            <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b2"/>
+            <feMerge><feMergeNode in="b2"/><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="face-sparks"></g>
+        <path class="tube" id="face-tube" d=""/>
+        <path class="core" id="face-core" d=""/>
+      </svg>
+      <p id="result-msg"></p>
+      <div class="score" id="result-score"></div>
+      <button type="button" class="close" id="result-close">Fermer</button>
+    </div>
+  </section>
+  <!-- écran de frayeur plein écran -->
+<div class="screamer" id="screamer">
+  <div class="fog f1"></div><div class="fog f2"></div><div class="fog f3"></div>
+  <svg viewBox="30 60 340 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#dino-face"/></svg>
+  <div class="vig"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ===== Données de l'expérience (partagées par la 3D et la vérification) ===== */
+window.MIX = {
+  alu:  { count:10, mass:1.2, volBefore:50.0, volAfter:51.8 },
+  clay: { count:5,  mass:7.5, volBefore:50.0, volAfter:54.2 }
+};
+
+/* ===== Mise à l'échelle : 466 × 720 agrandi pour remplir l'écran (moins les 2 cm du bas) ===== */
+(function(){
+  const W = 466, H = 720;
+  const stage = document.getElementById('stage');
+  const app = document.getElementById('app');
+  function fit(){
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if(!sw || !sh) return;
+    const s = Math.min(sw / W, sh / H);
+    const x = Math.round((sw - W*s) / 2);
+    /* écran plus allongé que la page (téléphone) : la page s'étire en hauteur jusqu'aux 2 cm du bas */
+    const tall = sh / s > H + 1;
+    app.style.height = (tall ? sh / s : H) + 'px';
+    /* petite échelle (téléphone) : les petits textes sont agrandis pour rester à 13 px au moins */
+    app.classList.toggle('phone', s < 0.97);
+    app.style.transform = 'translate(' + x + 'px,0) scale(' + s + ')';
+    app.classList.toggle('framed', sw - W*s > 24);
+    window.__appScale = s;
+    if(window.__manipResize) window.__manipResize();
+  }
+  window.addEventListener('resize', fit);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+  fit();
+})();
+
+/* ===== Bouton plein écran ===== */
+(function(){
+  const btn = document.getElementById('fs-btn');
+  const root = document.documentElement;
+  const enabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const toast = document.getElementById('fs-toast');
+  let toastTimer = null;
+  function refuse(){
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+  btn.addEventListener('click', () => {
+    try{
+      if(current()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if(!enabled || !req){ refuse(); return; }
+      const r = req.call(root);
+      if(r && r.catch) r.catch(refuse);
+    }catch(e){ refuse(); }
+  });
+  function sync(){
+    const on = !!current();
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+    btn.title = on ? 'Quitter le plein écran' : 'Plein écran';
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+})();
+
+/* ===== Onglets ===== */
+(function(){
+  const TABS = ['q','form','manip','verif'];
+  function showTab(name){
+    if(TABS.indexOf(name) < 0) name = 'q';
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on);
+    });
+    TABS.forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === name));
+    try{ history.replaceState(null, '', '#' + name); }catch(e){}
+    if(name === 'manip' && window.__manipResize) requestAnimationFrame(window.__manipResize);
+  }
+  window.showTab = showTab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  let start = 'q';
+  try{ start = (location.hash || '').slice(1) || 'q'; }catch(e){}
+  showTab(start);
+})();
+
+/* ===== Vérification (curseurs) ===== */
+(function(){
+  const M = window.MIX;
+  /* valeurs telles qu'elles s'affichent dans la manipulation (arrondies à l'unité) */
+  const mAlu  = Math.round(M.alu.mass);
+  const vAlu  = Math.round(M.alu.volAfter)  - Math.round(M.alu.volBefore);
+  const mRose = Math.round(M.clay.mass);
+  const vRose = Math.round(M.clay.volAfter) - Math.round(M.clay.volBefore);
+  const mTot = M.alu.count*mAlu + M.clay.count*mRose;
+  const vTot = M.alu.count*vAlu + M.clay.count*vRose;
+
+  /* min, max et pas de chaque curseur */
+  const SLIDERS = {
+    mTot:      { min:0, max:100, step:5,    unit:' g',  dec:0, answer:mTot },
+    vTot:      { min:0, max:100, step:5,    unit:' mL', dec:0, answer:vTot },
+    pMassRose: { min:0, max:100, step:5,    unit:' %',  dec:0, answer:100*(M.clay.count*mRose)/mTot },
+    pVolAlu:   { min:0, max:100, step:5,    unit:' %',  dec:0, answer:100*(M.alu.count*vAlu)/vTot }
+  };
+  const TOTAL = Object.keys(SLIDERS).length;
+  const fmt = (v, d) => v.toFixed(d).replace('.', ',');
+
+  document.querySelectorAll('#tab-verif .sl').forEach(card => {
+    const cfg = SLIDERS[card.dataset.key];
+    const input = card.querySelector('input');
+    const out = card.querySelector('.sl-val');
+    input.min = cfg.min; input.max = cfg.max; input.step = cfg.step; input.value = cfg.min;
+    card._touched = false;
+    function update(){
+      const v = parseFloat(input.value);
+      input.style.setProperty('--p', ((v - cfg.min) / (cfg.max - cfg.min) * 100) + '%');
+      if(card._touched){ out.textContent = fmt(v, cfg.dec) + cfg.unit; out.classList.remove('unset'); }
+    }
+    input.addEventListener('input', () => { card._touched = true; card.classList.remove('ok','ko'); update(); });
+    update();
+  });
+
+  /* chaque visage = un seul tracé « tube néon » (halo coloré + cœur blanc) */
+  const HEAD = 'M100 22 a78 78 0 1 0 0.01 0';
+  const DOT = (x, y) => `M${x} ${y} h0.1`;
+  const STAR = (x, y, r) => `M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28} Z`;
+  const FACES = {
+    green: { color:'#39ff6a',
+      d:[HEAD, 'M56 92 Q71 70 86 92', 'M114 92 Q129 70 144 92', 'M54 116 Q100 176 146 116 Q100 134 54 116',
+         'M40 118 l12 -3', 'M160 118 l-12 -3'],
+      sparks:[STAR(22,40,11), STAR(182,52,8), STAR(176,176,10)] },
+    yellow: { color:'#ffe11a',
+      d:[HEAD, DOT(72,86), DOT(128,86), 'M112 62 Q128 52 146 60', 'M56 66 L86 68',
+         'M60 134 Q74 120 88 134 T116 134 T144 134'],
+      sparks:[STAR(28,170,8), STAR(178,34,9)] },
+    red: { color:'#ff2d55',
+      d:[HEAD, DOT(72,92), DOT(128,92), 'M52 60 L88 76', 'M148 60 L112 76',
+         'M60 152 Q100 112 140 152',
+         'M166 20 q5 8 0 14 M178 20 q-5 8 0 14 M164 22 q8 5 14 0 M164 32 q8 -5 14 0'],
+      sparks:[] }
+  };
+  const result = document.getElementById('result');
+
+  document.getElementById('check-btn').addEventListener('click', () => {
+    let good = 0;
+    document.querySelectorAll('#tab-verif .sl').forEach(card => {
+      const cfg = SLIDERS[card.dataset.key];
+      const ok = card._touched && Math.abs(parseFloat(card.querySelector('input').value) - cfg.answer) < cfg.step / 2;
+      if(ok) good++;
+      card.classList.toggle('ok', ok);
+      card.classList.toggle('ko', !ok);
+    });
+    let kind, text;
+    if(good === TOTAL){ kind = 'green'; text = 'Bravo, tout est juste !'; }
+    else if(good >= TOTAL / 2){ kind = 'yellow'; text = 'Pas mal… corrige les cases en rouge.'; }
+    else { kind = 'red'; text = 'Ce n’est pas encore ça.\nReprends tes calculs.'; }
+    const f = FACES[kind];
+    result.style.color = f.color;
+    const d = f.d.join(' ');
+    document.getElementById('face-tube').setAttribute('d', d);
+    document.getElementById('face-core').setAttribute('d', d);
+    document.getElementById('face-sparks').innerHTML = f.sparks.map(p => '<path class="spark" d="' + p + '"/>').join('');
+    document.getElementById('result-msg').textContent = text;
+    document.getElementById('result-score').textContent = good + ' / ' + TOTAL + ' réponses justes';
+    result.classList.add('show');
+  });
+  document.getElementById('result-close').addEventListener('click', () => result.classList.remove('show'));
+})();
+
+/* ===== Dinosaure zombie : dents de la tête de face (générées une fois) ===== */
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const up = document.getElementById('df-up'), low = document.getElementById('df-low'), blood = document.getElementById('df-blood');
+  function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+  function drip(x, y, len, w){
+    el('path', { d:`M${x-w} ${y} C${x-w} ${y+len*.45} ${x-w*1.4} ${y+len*.8} ${x} ${y+len} C${x+w*1.4} ${y+len*.8} ${x+w} ${y+len*.45} ${x+w} ${y} Z`, fill:'url(#df-blood)' }, blood);
+  }
+  /* dents du haut, le long du bord supérieur de la gueule */
+  const upper = [
+    [98, 30],[112, 44],[124, 92],[140, 40],[156, 60],[172, 38],[188, 46],[200, 34],
+    [212, 46],[228, 38],[244, 60],[260, 40],[276, 92],[288, 44],[302, 30]
+  ];
+  upper.forEach(([x, len], i) => {
+    const t = (x - 200) / 104;
+    const y = 238 + 10 * (1 - t*t);
+    const w = len > 80 ? 11 : 8;
+    el('path', { d:`M${x-w} ${y-4} Q${x-w*0.4} ${y+len*0.6} ${x} ${y+len} Q${x+w*0.4} ${y+len*0.6} ${x+w} ${y-4} Z`, fill:'url(#df-tooth)', stroke:'#5f5030', 'stroke-width':1.2 }, up);
+    if(len > 50 || i % 3 === 0){
+      el('path', { d:`M${x-w*0.6} ${y+len*0.25} Q${x} ${y+len*0.55} ${x+w*0.5} ${y+len*0.2}`, stroke:'#a30a0a', 'stroke-width':3, fill:'none', 'stroke-linecap':'round', opacity:.85 }, up);
+      drip(x, y + len - 2, len > 80 ? 46 : 22 + (i % 4) * 6, len > 80 ? 3.2 : 2.2);
+    }
+  });
+  /* dents du bas, sur l'arc de la mâchoire, pointées vers le haut */
+  for(let a = 22; a <= 158; a += 10){
+    const r = a * Math.PI / 180;
+    const bx = 200 + 104 * Math.cos(r), by = 236 + 168 * Math.sin(r) - 6;
+    const fang = (a === 42 || a === 142);
+    const len = fang ? 62 : 26 + (a % 20 === 2 ? 8 : 0);
+    const dx = 200 - bx, dy = 280 - by, d = Math.hypot(dx, dy);
+    const tx = bx + dx / d * len, ty = by + dy / d * len;
+    const nx = -dy / d, ny = dx / d, w = fang ? 10 : 7;
+    el('path', { d:`M${bx+nx*w} ${by+ny*w} Q${(bx+tx)/2+nx*w*0.4} ${(by+ty)/2+ny*w*0.4} ${tx} ${ty} Q${(bx+tx)/2-nx*w*0.4} ${(by+ty)/2-ny*w*0.4} ${bx-nx*w} ${by-ny*w} Z`,
+      fill:'url(#df-tooth-low)', stroke:'#5f5030', 'stroke-width':1.2 }, low);
+    if(fang || a % 30 === 22) el('circle', { cx:bx, cy:by, r:6, fill:'#8f0707', opacity:.8 }, low);
+  }
+  /* sang qui coule de la mâchoire */
+  [[120, 440, 30, 3], [150, 458, 22, 2.5], [262, 452, 34, 3], [290, 428, 20, 2.4]].forEach(d => drip(...d));
+  el('path', { d:'M92 236 C110 246 128 250 150 251 M250 251 C272 250 290 246 308 236', stroke:'#a30a0a', 'stroke-width':4, fill:'none', opacity:.9 }, blood);
+})();
+
+/* ===== Dinosaure zombie : traversée, demi-tour et écran de frayeur ===== */
+window.startZombie = function(onDone){
+  const layer = document.getElementById('zombie-layer');
+  const cvs = document.getElementById('zombie-fog');
+  const side = document.getElementById('dino-side');
+  const legF = document.getElementById('dz-legF'), legB = document.getElementById('dz-legB');
+  const tail = document.getElementById('dz-tail'), head = document.getElementById('dz-head');
+  const all = document.getElementById('dz-all'), eye = document.getElementById('dz-eye');
+  const screamer = document.getElementById('screamer');
+
+  layer.classList.add('on');
+  const W = layer.clientWidth, H = layer.clientHeight;
+  const k = (window.devicePixelRatio || 1) * (window.__appScale || 1);
+  cvs.width = Math.round(W * k); cvs.height = Math.round(H * k);
+  const ctx = cvs.getContext('2d');
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+
+  const DW = 300, DH = 193;                 // taille affichée du dinosaure de profil
+  const groundY = H - 96;                   // ses pieds, au-dessus des boutons
+  const top = groundY - DH * (255 / 270);
+  const X0 = -DW - 20, X1 = W - DW - 18;    // il s'arrête presque au bord droit
+  const WALK = 7600;
+
+  const parts = [];
+  const COLORS = [[110, 200, 140], [140, 150, 152], [100, 160, 220], [90, 180, 170]];
+  function spawn(x, y, n){
+    for(let i = 0; i < n; i++){
+      const c = COLORS[(Math.random() * COLORS.length) | 0];
+      parts.push({ x: x + Math.random() * DW, y: y + 20 + Math.random() * (DH - 10),
+                   vx: (Math.random() - .5) * 14, vy: -8 - Math.random() * 16,
+                   r: 10 + Math.random() * 14, life: 0, max: 1.4 + Math.random() * 1.4, c });
+    }
+  }
+  function drawFog(dt){
+    ctx.clearRect(0, 0, W, H);
+    for(let i = parts.length - 1; i >= 0; i--){
+      const p = parts[i];
+      p.life += dt; if(p.life > p.max){ parts.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += 16 * dt;
+      const a = Math.sin(Math.PI * p.life / p.max) * 0.32;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      g.addColorStop(0, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a})`);
+      g.addColorStop(1, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  side.style.opacity = 1;
+  let start = null, last = null, phase = 'walk', x = X0, running = true;
+
+  function frame(now){
+    if(!running) return;
+    if(start === null){ start = now; last = now; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const t = now - start;
+
+    if(phase === 'walk'){
+      const u = Math.min(1, t / WALK);
+      x = X0 + (X1 - X0) * u;
+      const s = Math.sin(t / 1000 * Math.PI * 2 * 0.85);   // un pas lourd toutes les ~0,6 s
+      legF.setAttribute('transform', `rotate(${24 * s} 235 158)`);
+      legB.setAttribute('transform', `rotate(${-24 * s} 200 156)`);
+      tail.setAttribute('transform', `rotate(${5 * Math.sin(t / 1000 * 2.7)} 146 128)`);
+      head.setAttribute('transform', `rotate(${4 * Math.sin(t / 1000 * 5.3 + 1)} 296 100)`);
+      all.setAttribute('transform', `translate(0 ${-Math.abs(s) * 6})`);
+      eye.setAttribute('r', 5 + Math.sin(t / 120) * 0.8);
+      side.style.transform = `translate(${x}px, ${top}px)`;
+      spawn(x, top, 3);
+      if(u >= 1){
+        phase = 'scream';
+        screamer.classList.add('on');
+        setTimeout(close, 500);               // l'écran de frayeur dure 0,5 s
+      }
+    }
+    drawFog(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function close(){
+    running = false;
+    screamer.classList.remove('on');
+    layer.classList.remove('on');
+    ctx.clearRect(0, 0, W, H);
+    side.style.transform = '';
+    if(onDone) onDone();
+  }
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+function showFatalError(msg){
+  let el = document.getElementById('fatal-error-box');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'fatal-error-box';
+    el.style.cssText = 'position:absolute;inset:0;z-index:50;background:#160404;color:#ff9b9b;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.6;padding:20px;white-space:pre-wrap;overflow:auto;';
+    document.getElementById('tab-manip').appendChild(el);
+  }
+  el.textContent = "L'animation 3D n'a pas pu se charger.\n\n" + msg;
+}
+window.addEventListener('error', function(e){
+  showFatalError((e.error && e.error.stack) ? e.error.stack : (e.message||String(e)));
+});
+if(typeof THREE === 'undefined'){
+  showFatalError("La bibliothèque three.js ne s'est pas chargée (problème réseau ou CDN bloqué).");
+  return;
+}
+
+const MIX = window.MIX;
+
+try {
+
+/* ============================= CONFIG ============================= */
+const CFG = {
+  alu:  Object.assign({ r:0.5625, color:0xd7dbdd }, MIX.alu),
+  clay: Object.assign({ r:0.75, color:0xe0568a }, MIX.clay),
+  beaker: { height:6.2, wallR:2.35, innerR:2.0, floorY:0.12, fillTarget:3.2 },
+  box: { half:2.2, height:2.8, floorY:0.09 },
+  boxAPos: new THREE.Vector3(-5.4, 0, 3.1),
+  boxBPos: new THREE.Vector3(5.4, 0, 3.1),
+  balancePos: new THREE.Vector3(-6.4, 0, -3.4),
+  cylinderPos: new THREE.Vector3(6.4, 0, -3.4),
+};
+
+/* ============================= UTIL ============================= */
+function easeInOutCubic(t){ return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+function easeOutCubic(t){ return 1-Math.pow(1-t,3); }
+function fmt1(n){ return n.toFixed(1).replace('.', ','); }
+function fmtInt(n){ return String(Math.round(n)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+function hash3(x,y,z){
+  const s = Math.sin(x*127.1 + y*311.7 + z*74.7)*43758.5453;
+  return s - Math.floor(s);
+}
+
+const _tweens = [];
+function tween(duration, onUpdate, onComplete, easing){
+  easing = easing || easeInOutCubic;
+  _tweens.push({ start: performance.now(), duration, onUpdate, onComplete, easing, done:false });
+}
+function updateTweens(now){
+  for(let i=_tweens.length-1;i>=0;i--){
+    const tw=_tweens[i];
+    let t=(now-tw.start)/tw.duration;
+    if(t>1)t=1;
+    tw.onUpdate(tw.easing(t), t);
+    if(t>=1 && !tw.done){
+      tw.done=true;
+      _tweens.splice(i,1);
+      if(tw.onComplete) tw.onComplete();
+    }
+  }
+}
+function wait(ms, cb){ tween(ms, ()=>{}, cb, (t)=>t); }
+
+/* ============================= PACKING ============================= */
+/* "drop simulation" packing: for each ball, sample many random (x,z) spots,
+   compute the height at which it would come to rest on the floor or on
+   already-placed neighbours at that spot, and keep the lowest resting spot.
+   This settles balls into a natural, spread-out pile instead of a tower. */
+function packBalls(ballDefs, boundaryFn, floorY){
+  const placed = [];
+  const out = [];
+  for(const bd of ballDefs){
+    let best = null;
+    const tries = 90;
+    for(let attempt=0; attempt<tries; attempt++){
+      const {x,z} = boundaryFn(bd.r);
+      let restY = floorY + bd.r;
+      for(const p of placed){
+        const dx = x-p.x, dz = z-p.z;
+        const horizDist2 = dx*dx+dz*dz;
+        const rsum = bd.r+p.r+0.05;
+        if(horizDist2 < rsum*rsum){
+          const vertOffset = Math.sqrt(Math.max(0, rsum*rsum - horizDist2));
+          const candidateY = p.y + vertOffset;
+          if(candidateY > restY) restY = candidateY;
+        }
+      }
+      if(best===null || restY < best.y) best = {x, y:restY, z};
+    }
+    placed.push({x:best.x, y:best.y, z:best.z, r:bd.r});
+    out.push(new THREE.Vector3(best.x, best.y, best.z));
+  }
+  return out;
+}
+function circleBoundary(cx, cz, R){
+  return (r)=>{
+    const ang = Math.random()*Math.PI*2;
+    const rad = Math.random()*Math.max(0.001,(R-r));
+    return { x: cx+Math.cos(ang)*rad, z: cz+Math.sin(ang)*rad };
+  };
+}
+function boxBoundary(cx, cz, halfX, halfZ){
+  return (r)=>({
+    x: cx + (Math.random()*2-1)*Math.max(0.001,(halfX-r)),
+    z: cz + (Math.random()*2-1)*Math.max(0.001,(halfZ-r))
+  });
+}
+
+/* ============================= RENDERER / SCENE ============================= */
+const container = document.getElementById('scene-container');
+const manipTab = document.getElementById('tab-manip');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = false;   // pas d'ombres
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+{
+  const c = document.createElement('canvas'); c.width=8; c.height=256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,'#12343a');
+  g.addColorStop(0.55,'#0b2226');
+  g.addColorStop(1,'#050d0f');
+  ctx.fillStyle=g; ctx.fillRect(0,0,8,256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  scene.background = tex;
+}
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0x9fd6ff, 0x2a1c12, 0.55));
+const key = new THREE.DirectionalLight(0xfff2df, 1.5);
+key.position.set(6, 11, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-16; key.shadow.camera.right=16;
+key.shadow.camera.top=16; key.shadow.camera.bottom=-16;
+key.shadow.camera.near=1; key.shadow.camera.far=40;
+key.shadow.bias=-0.0015;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x8fd8ff, 0.35);
+fill.position.set(-8,6,-4);
+scene.add(fill);
+const rim = new THREE.PointLight(0x6fe6c9, 0.6, 20);
+rim.position.set(0,6,-6);
+scene.add(rim);
+const balanceLight = new THREE.PointLight(0xbfe9ff, 0.7, 8);
+balanceLight.position.set(CFG.balancePos.x, 3.2, CFG.balancePos.z+0.6);
+scene.add(balanceLight);
+const cylinderLight = new THREE.PointLight(0xbfe9ff, 0.7, 8);
+cylinderLight.position.set(CFG.cylinderPos.x, 3.2, CFG.cylinderPos.z+0.6);
+scene.add(cylinderLight);
+
+/* ---------- textures (procedural) ---------- */
+function makeWoodTexture(){
+  const c=document.createElement('canvas'); c.width=512; c.height=512;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#3a2418'; ctx.fillRect(0,0,512,512);
+  for(let i=0;i<60;i++){
+    const y = (i/60)*512 + (Math.random()-0.5)*6;
+    ctx.strokeStyle = `rgba(${20+Math.random()*40|0},${12+Math.random()*20|0},${6+Math.random()*10|0},${0.35+Math.random()*0.25})`;
+    ctx.lineWidth = 1+Math.random()*2.5;
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    for(let x=0;x<=512;x+=32){
+      ctx.lineTo(x, y+Math.sin(x*0.02+i)*4+ (Math.random()-0.5)*3);
+    }
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3,3);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+function makeCardboardTexture(base){
+  const c=document.createElement('canvas'); c.width=256; c.height=256;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle=base; ctx.fillRect(0,0,256,256);
+  ctx.strokeStyle='rgba(0,0,0,0.12)'; ctx.lineWidth=1;
+  for(let y=6;y<256;y+=7){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(256,y); ctx.stroke(); }
+  for(let i=0;i<400;i++){
+    ctx.fillStyle=`rgba(${Math.random()>0.5?0:255},${Math.random()>0.5?0:255},${Math.random()>0.5?0:255},0.03)`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 2,2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2,2);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+/* Builds a graduation texture whose canvas resolution is proportioned to the
+   real circumference/height of the cylinder it wraps — using the SAME
+   pixels-per-world-unit in both directions avoids the horizontal stretching
+   you get when a canvas of arbitrary aspect ratio is wrapped around a tube. */
+function makeGraduationTexture(radius, height, opts){
+  opts = opts || {};
+  const density = opts.density || 110;
+  const circumference = 2*Math.PI*radius;
+  const w = Math.max(64, Math.round(circumference*density));
+  const h = Math.max(64, Math.round(height*density));
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = opts.stroke || 'rgba(175,228,218,0.6)';
+  ctx.fillStyle = opts.fill || 'rgba(175,228,218,0.8)';
+  const fontPx = Math.round((opts.fontWorld||0.32)*density);
+  ctx.font = fontPx + 'px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const nTicks = opts.nTicks || 10;
+  const maxVal = opts.maxVal || 100;
+  const bottomMargin = opts.bottomMargin!=null ? opts.bottomMargin : 0.09;
+  const topMargin = opts.topMargin!=null ? opts.topMargin : 0.08;
+  const usable = 1 - bottomMargin - topMargin;
+  const xStart = density*0.45;
+  for(let i=1;i<=nTicks;i++){
+    const frac = bottomMargin + (i/nTicks)*usable;
+    const y = h - frac*h;
+    const major = (i % (opts.majorEvery||2) === 0);
+    ctx.lineWidth = major ? Math.max(2,density*0.028) : Math.max(1,density*0.014);
+    const tickLen = major ? density*0.4 : density*0.22;
+    ctx.beginPath();
+    ctx.moveTo(xStart, y);
+    ctx.lineTo(xStart+tickLen, y);
+    ctx.stroke();
+    if(major){ ctx.fillText(String(Math.round(i*maxVal/nTicks)), xStart+tickLen+density*0.12, y); }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+function makeDisplayScreen(){
+  const c=document.createElement('canvas'); c.width=512; c.height=160;
+  const ctx=c.getContext('2d');
+  const tex=new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  function draw(text){
+    ctx.fillStyle='#0b2a24'; ctx.fillRect(0,0,512,160);
+    ctx.fillStyle='#7dffd6';
+    ctx.font='700 104px "IBM Plex Mono", monospace';
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(text, 380, 84);
+    ctx.font='600 56px "IBM Plex Mono", monospace';
+    ctx.textAlign='left';
+    ctx.fillText('g', 400, 98);
+    tex.needsUpdate=true;
+  }
+  draw('0');
+  return { tex, draw };
+}
+
+const woodTex = makeWoodTexture();
+const cardboardTexA = makeCardboardTexture('#8a5a3a');
+const cardboardTexB = makeCardboardTexture('#7f5334');
+
+/* ---------- table ---------- */
+const table = new THREE.Mesh(
+  new THREE.CylinderGeometry(15, 15, 0.6, 64),
+  new THREE.MeshStandardMaterial({ map: woodTex, roughness:0.65, metalness:0.04 })
+);
+table.position.y = -0.3;
+table.receiveShadow = true;
+scene.add(table);
+
+/* ============================= BEAKER ============================= */
+const beakerGroup = new THREE.Group();
+scene.add(beakerGroup);
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color:0xdff3ef, transmission:0.93, roughness:0.06, thickness:0.6,
+  ior:1.45, transparent:true, opacity:1, clearcoat:1, clearcoatRoughness:0.1,
+  side:THREE.DoubleSide, depthWrite:false
+});
+
+const beakerWall = new THREE.Mesh(
+  new THREE.CylinderGeometry(CFG.beaker.wallR, CFG.beaker.wallR*0.94, CFG.beaker.height, 56, 1, true),
+  glassMat
+);
+beakerWall.position.y = CFG.beaker.height/2;
+beakerWall.castShadow = true;
+beakerWall.receiveShadow = true;
+beakerGroup.add(beakerWall);
+
+/* cheap (non-transmissive) glass look for secondary surfaces: keeps only the
+   main beaker & cylinder walls doing the expensive transmission render pass */
+const cheapGlassMat = new THREE.MeshStandardMaterial({ color:0xdff3ef, transparent:true, opacity:0.32, roughness:0.12, metalness:0.05 });
+
+const beakerBottom = new THREE.Mesh(
+  new THREE.CircleGeometry(CFG.beaker.wallR*0.95, 56),
+  cheapGlassMat
+);
+beakerBottom.rotation.x = -Math.PI/2;
+beakerBottom.position.y = 0.06;
+beakerBottom.receiveShadow = true;
+beakerGroup.add(beakerBottom);
+
+const beakerLipMat = new THREE.MeshStandardMaterial({ color:0xeaf7f4, transparent:true, opacity:0.55, roughness:0.15, metalness:0.1 });
+const beakerLip = new THREE.Mesh(new THREE.TorusGeometry(CFG.beaker.wallR, 0.05, 12, 48), beakerLipMat);
+beakerLip.rotation.x = Math.PI/2;
+beakerLip.position.y = CFG.beaker.height;
+beakerGroup.add(beakerLip);
+
+const gradTex = makeGraduationTexture(CFG.beaker.wallR, CFG.beaker.height, { fontWorld:0.3 });
+const beakerGrad = new THREE.Mesh(
+  new THREE.CylinderGeometry(CFG.beaker.wallR+0.02, CFG.beaker.wallR*0.94+0.02, CFG.beaker.height, 56, 1, true),
+  new THREE.MeshBasicMaterial({ map:gradTex, transparent:true, side:THREE.DoubleSide, depthWrite:false })
+);
+beakerGrad.position.y = CFG.beaker.height/2;
+beakerGroup.add(beakerGrad);
+
+/* ============================= BOXES ============================= */
+function makeBox(pos, cardboardTex){
+  const g = new THREE.Group();
+  const w = CFG.box.half*2, h=CFG.box.height, d=CFG.box.half*2;
+  const mats = [];
+  for(let i=0;i<6;i++){
+    if(i===2){ mats.push(new THREE.MeshBasicMaterial({ transparent:true, opacity:0 })); }
+    else mats.push(new THREE.MeshStandardMaterial({ map:cardboardTex, roughness:0.92, metalness:0, side:THREE.DoubleSide }));
+  }
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mats);
+  box.position.y = h/2;
+  box.castShadow = true; box.receiveShadow = true;
+  g.add(box);
+  g.position.copy(pos);
+  g.rotation.y = (pos.x<0? 0.18 : -0.18);
+  scene.add(g);
+  return g;
+}
+const boxA = makeBox(CFG.boxAPos, cardboardTexA);
+const boxB = makeBox(CFG.boxBPos, cardboardTexB);
+boxA.visible = false; boxB.visible = false;   // plus de boîtes : les boules tombent du haut
+
+/* ============================= BALLS ============================= */
+function noiseSphere(radius, seed, amp, detail){
+  const geo = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos, i);
+    const n = hash3(v.x*2.1+seed, v.y*2.1+seed*1.3, v.z*2.1+seed*0.7)*2-1;
+    const scale = 1 + n*amp;
+    v.multiplyScalar(scale);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+const aluMat = new THREE.MeshStandardMaterial({ color: CFG.alu.color, metalness:1, roughness:0.38 });
+const clayMat = new THREE.MeshStandardMaterial({ color: CFG.clay.color, metalness:0, roughness:0.82 });
+
+function makeAluBall(seed){
+  const geo = noiseSphere(CFG.alu.r, seed, 0.11, 3);
+  const m = new THREE.Mesh(geo, aluMat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function makeClayBall(seed){
+  const geo = noiseSphere(CFG.clay.r, seed, 0.035, 2);
+  const m = new THREE.Mesh(geo, clayMat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+const aluBalls = [];
+const clayBalls = [];
+for(let i=0;i<CFG.alu.count;i++){
+  const b = makeAluBall(i*7.31+1.1);
+  b.userData = { type:'alu', r:CFG.alu.r };
+  aluBalls.push(b);
+  scene.add(b);
+}
+for(let i=0;i<CFG.clay.count;i++){
+  const b = makeClayBall(i*5.19+2.7);
+  b.userData = { type:'clay', r:CFG.clay.r };
+  clayBalls.push(b);
+  scene.add(b);
+}
+
+/* initial placement inside the boxes */
+const boxAPositions = packBalls(
+  aluBalls.map(()=>({r:CFG.alu.r})),
+  boxBoundary(CFG.boxAPos.x, CFG.boxAPos.z, CFG.box.half-0.15, CFG.box.half-0.15),
+  CFG.box.floorY
+);
+aluBalls.forEach((b,i)=>{ b.position.copy(boxAPositions[i]); b.rotation.set(Math.random()*Math.PI*2, Math.random()*Math.PI*2, Math.random()*Math.PI*2); });
+
+const boxBPositions = packBalls(
+  clayBalls.map(()=>({r:CFG.clay.r})),
+  boxBoundary(CFG.boxBPos.x, CFG.boxBPos.z, CFG.box.half-0.15, CFG.box.half-0.15),
+  CFG.box.floorY
+);
+clayBalls.forEach((b,i)=>{ b.position.copy(boxBPositions[i]); b.rotation.set(Math.random()*Math.PI*2, Math.random()*Math.PI*2, Math.random()*Math.PI*2); });
+
+/* target resting positions inside the beaker (precomputed once) */
+const allBallDefs = [
+  ...aluBalls.map(b=>({r:b.userData.r, ball:b})),
+  ...clayBalls.map(b=>({r:b.userData.r, ball:b}))
+];
+const shuffledDefs = allBallDefs.slice().sort(()=>Math.random()-0.5);
+const beakerPositions = packBalls(
+  shuffledDefs.map(d=>({r:d.r})),
+  circleBoundary(0,0, CFG.beaker.innerR),
+  CFG.beaker.floorY
+);
+shuffledDefs.forEach((d,i)=>{ d.ball.userData.homePos = beakerPositions[i].clone(); d.ball.userData.dropOrder = i; });
+/* au départ, toutes les boules attendent hors de l'écran, au-dessus du bécher */
+[...aluBalls, ...clayBalls].forEach(b=>{
+  const h = b.userData.homePos;
+  b.position.set(h.x + (Math.random()-0.5)*1.2, 30 + Math.random()*4, h.z + (Math.random()-0.5)*1.2);
+});
+
+/* ============================= BALANCE (rectangulaire) ============================= */
+const balanceGroup = new THREE.Group();
+balanceGroup.position.copy(CFG.balancePos);
+scene.add(balanceGroup);
+
+const BAL = { w:2.9, h:0.62, d:2.7, plateW:2.1, plateD:1.75, plateT:0.08 };
+const balanceBody = new THREE.Mesh(
+  new THREE.BoxGeometry(BAL.w, BAL.h, BAL.d),
+  new THREE.MeshStandardMaterial({ color:0xeef1f5, metalness:0.2, roughness:0.4 })
+);
+balanceBody.position.y = BAL.h/2;
+balanceGroup.add(balanceBody);
+
+/* liseré foncé en bas du boîtier */
+const balanceFoot = new THREE.Mesh(
+  new THREE.BoxGeometry(BAL.w+0.04, 0.08, BAL.d+0.04),
+  new THREE.MeshStandardMaterial({ color:0x2b3a40, metalness:0.2, roughness:0.6 })
+);
+balanceFoot.position.y = 0.04;
+balanceGroup.add(balanceFoot);
+
+/* plateau carré en inox, un peu surélevé, vers l'arrière du boîtier */
+const plateZ = -0.28;
+const platePost = new THREE.Mesh(
+  new THREE.BoxGeometry(0.5, 0.06, 0.5),
+  new THREE.MeshStandardMaterial({ color:0x8b979e, metalness:0.6, roughness:0.35 })
+);
+platePost.position.set(0, BAL.h + 0.03, plateZ);
+balanceGroup.add(platePost);
+const balancePlate = new THREE.Mesh(
+  new THREE.BoxGeometry(BAL.plateW, BAL.plateT, BAL.plateD),
+  new THREE.MeshStandardMaterial({ color:0xd5dae0, metalness:0.75, roughness:0.22 })
+);
+balancePlate.position.set(0, BAL.h + 0.06 + BAL.plateT/2, plateZ);
+balanceGroup.add(balancePlate);
+const BAL_PLATE_TOP = BAL.h + 0.06 + BAL.plateT;
+
+/* grand écran sur la face avant */
+const balanceScreenObj = makeDisplayScreen();
+const screenBezel = new THREE.Mesh(
+  new THREE.BoxGeometry(2.3, 0.5, 0.04),
+  new THREE.MeshStandardMaterial({ color:0x1d2a2f, metalness:0.1, roughness:0.5 })
+);
+screenBezel.position.set(0, BAL.h/2 + 0.01, BAL.d/2 + 0.02);
+balanceGroup.add(screenBezel);
+const balanceScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.16, 0.42),
+  new THREE.MeshBasicMaterial({ map: balanceScreenObj.tex })
+);
+balanceScreen.position.set(0, BAL.h/2 + 0.01, BAL.d/2 + 0.045);
+balanceGroup.add(balanceScreen);
+
+function balanceRestPosFor(r){
+  return new THREE.Vector3(CFG.balancePos.x, BAL_PLATE_TOP + r, CFG.balancePos.z + plateZ);
+}
+
+/* ============================= GRADUATED CYLINDER ============================= */
+const cylGroup = new THREE.Group();
+cylGroup.position.copy(CFG.cylinderPos);
+scene.add(cylGroup);
+
+const CYL_R = 1.95, CYL_H = 8.6;
+const cylBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.05, 2.15, 0.28, 40),
+  new THREE.MeshStandardMaterial({ color:0xe7e9ee, metalness:0.3, roughness:0.4 })
+);
+cylBase.position.y = 0.14;
+cylBase.castShadow = true; cylBase.receiveShadow = true;
+cylGroup.add(cylBase);
+
+const cylGlassMat = new THREE.MeshPhysicalMaterial({
+  color:0xdff3ef, transmission:0.93, roughness:0.06, thickness:0.4,
+  ior:1.45, transparent:true, side:THREE.DoubleSide, depthWrite:false
+});
+const cylWall = new THREE.Mesh(
+  new THREE.CylinderGeometry(CYL_R, CYL_R, CYL_H, 40, 1, true),
+  cylGlassMat
+);
+cylWall.position.y = 0.28 + CYL_H/2;
+cylWall.castShadow = true;
+cylWall.receiveShadow = true;
+cylGroup.add(cylWall);
+
+const cylGradTex = makeGraduationTexture(CYL_R, CYL_H, { fontWorld:0.3 });
+const cylGrad = new THREE.Mesh(
+  new THREE.CylinderGeometry(CYL_R+0.015, CYL_R+0.015, CYL_H, 40, 1, true),
+  new THREE.MeshBasicMaterial({ map:cylGradTex, transparent:true, side:THREE.DoubleSide, depthWrite:false })
+);
+cylGrad.position.y = 0.28 + CYL_H/2;
+cylGroup.add(cylGrad);
+
+const waterMat = new THREE.MeshStandardMaterial({
+  color:0x2f9bd6, transparent:true, opacity:0.78, roughness:0.08, metalness:0.05
+});
+/* hauteur d'eau calée sur les graduations dessinées sur l'éprouvette
+   (graduations 0 → 100 mL entre 9 % et 92 % de la hauteur du tube) */
+function volToHeight(vol){ return CYL_H * (0.09 + 0.83 * vol/100); }
+const waterBaseH = volToHeight(CFG.alu.volBefore);
+const water = new THREE.Mesh(new THREE.CylinderGeometry(CYL_R*0.985, CYL_R*0.985, 1, 32), waterMat);
+water.scale.y = waterBaseH;
+water.position.y = 0.28 + waterBaseH/2;
+water.receiveShadow = true;
+cylGroup.add(water);
+
+function setWaterHeight(h){
+  water.scale.y = Math.max(0.01,h);
+  water.position.y = 0.28 + h/2;
+}
+
+/* ============================= CUSTOM ORBIT CONTROLS ============================= */
+const controls = {
+  target: new THREE.Vector3(0, 2.3, 0),
+  radius: 20, theta: 0.5, phi: 1.05,
+  minRadius: 4.8, maxRadius: 30,
+  minPhi: 0.35, maxPhi: 1.5,
+  enabled: true,
+};
+function applyControls(){
+  const p = controls;
+  camera.position.set(
+    p.target.x + p.radius*Math.sin(p.phi)*Math.sin(p.theta),
+    p.target.y + p.radius*Math.cos(p.phi),
+    p.target.z + p.radius*Math.sin(p.phi)*Math.cos(p.theta)
+  );
+  camera.lookAt(p.target);
+}
+function syncControlsFromCamera(){
+  const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
+  controls.radius = offset.length();
+  controls.phi = Math.acos(THREE.MathUtils.clamp(offset.y/controls.radius, -1, 1));
+  controls.theta = Math.atan2(offset.x, offset.z);
+}
+applyControls();
+
+let dragging=false, lastX=0, lastY=0, touchesActive=0;
+function pointerDown(x,y,e){
+  if(!controls.enabled) return;
+  if(e && e.pointerType==='touch' && touchesActive>1) return; // let two-finger pinch own this gesture
+  dragging=true; lastX=x; lastY=y;
+}
+function pointerMove(x,y,e){
+  if(!dragging || !controls.enabled) return;
+  if(e && e.pointerType==='touch' && touchesActive>1) return;
+  const dx=x-lastX, dy=y-lastY;
+  lastX=x; lastY=y;
+  controls.theta -= dx*0.0055;
+  controls.phi = THREE.MathUtils.clamp(controls.phi - dy*0.0055, controls.minPhi, controls.maxPhi);
+  applyControls();
+}
+function pointerUp(){ dragging=false; }
+renderer.domElement.addEventListener('pointerdown', (e)=>{ renderer.domElement.setPointerCapture(e.pointerId); pointerDown(e.clientX,e.clientY,e); });
+renderer.domElement.addEventListener('pointermove', (e)=> pointerMove(e.clientX,e.clientY,e));
+window.addEventListener('pointerup', pointerUp);
+window.addEventListener('pointercancel', pointerUp);
+renderer.domElement.addEventListener('wheel', (e)=>{
+  if(!controls.enabled) return;
+  e.preventDefault();
+  controls.radius = THREE.MathUtils.clamp(controls.radius + e.deltaY*0.012, controls.minRadius, controls.maxRadius);
+  applyControls();
+}, { passive:false });
+
+/* pinch zoom for touch — tracks finger count so a 2nd finger cleanly hands
+   the gesture off from single-finger rotate to two-finger pinch-zoom */
+let pinchDist = null;
+renderer.domElement.addEventListener('touchstart', (e)=>{
+  touchesActive = e.touches.length;
+  if(touchesActive>1){ dragging=false; pinchDist=null; }
+}, { passive:true });
+renderer.domElement.addEventListener('touchmove', (e)=>{
+  touchesActive = e.touches.length;
+  if(e.touches.length===2){
+    e.preventDefault();
+    const [a,b] = e.touches;
+    const d = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+    if(pinchDist!==null && controls.enabled){
+      controls.radius = THREE.MathUtils.clamp(controls.radius - (d-pinchDist)*0.02, controls.minRadius, controls.maxRadius);
+      applyControls();
+    }
+    pinchDist = d;
+  }
+}, { passive:false });
+renderer.domElement.addEventListener('touchend', (e)=>{ touchesActive = e.touches.length; pinchDist=null; }, { passive:true });
+renderer.domElement.addEventListener('touchcancel', (e)=>{ touchesActive = e.touches.length; pinchDist=null; }, { passive:true });
+
+
+/* camera scripted transitions */
+function flyCameraTo(target, radius, theta, phi, duration, onComplete){
+  controls.enabled = false;
+  const from = { target: controls.target.clone(), radius: controls.radius, theta: controls.theta, phi: controls.phi };
+  const to = { target, radius, theta, phi };
+  tween(duration, (t)=>{
+    controls.target.lerpVectors(from.target, to.target, t);
+    controls.radius = lerp(from.radius, to.radius, t);
+    controls.phi = lerp(from.phi, to.phi, t);
+    let dt = to.theta - from.theta;
+    while(dt>Math.PI) dt-=Math.PI*2;
+    while(dt<-Math.PI) dt+=Math.PI*2;
+    controls.theta = from.theta + dt*t;
+    applyControls();
+  }, ()=>{ controls.enabled = true; if(onComplete) onComplete(); });
+}
+const VIEW_FULL   = { target:new THREE.Vector3(0,2.3,0), radius:20, theta:0.45, phi:1.05 };
+const VIEW_BEAKER = { target:new THREE.Vector3(0,2.5,0), radius:13, theta:0.45, phi:1.05 };
+const VIEW_BALANCE_ZOOM = { target:new THREE.Vector3(CFG.balancePos.x, 0.45, CFG.balancePos.z+1.2), radius:3.6, theta:-0.12, phi:1.12 };
+const VIEW_BALANCE= { target:new THREE.Vector3(CFG.balancePos.x, 0.7, CFG.balancePos.z+0.3), radius:6.6, theta:-0.2, phi:0.98 };
+const VIEW_CYL    = { target:new THREE.Vector3(CFG.cylinderPos.x, 4.4, CFG.cylinderPos.z), radius:9.0, theta:0.3, phi:1.3 };
+
+/* ============================= BALL FLIGHT ============================= */
+function flyBall(mesh, from, to, duration, arcHeight, onComplete){
+  const axis = new THREE.Vector3(Math.random()-0.5, Math.random()-0.5, Math.random()-0.5).normalize();
+  const spin = 3 + Math.random()*3;
+  tween(duration, (t)=>{
+    const x = lerp(from.x, to.x, t);
+    const z = lerp(from.z, to.z, t);
+    const y = lerp(from.y, to.y, t) + Math.sin(t*Math.PI)*arcHeight;
+    mesh.position.set(x,y,z);
+    mesh.rotateOnAxis(axis, spin*0.02);
+  }, onComplete, easeInOutCubic);
+}
+
+/* ============================= UI STATE MACHINE ============================= */
+const dock = document.getElementById('dock');
+const readingPanel = document.getElementById('reading-panel');
+const readingTitle = document.getElementById('reading-title');
+const readingBig = document.getElementById('reading-big');
+const readingLine1 = document.getElementById('reading-line1');
+const readingLine2 = document.getElementById('reading-line2');
+document.getElementById('restart-btn').addEventListener('click', ()=>{ try{ location.hash='manip'; }catch(e){} location.reload(); });
+
+
+let volCleanup = null;   // range la mesure de volume précédente (étiquettes, boule, eau)
+function setDock(buttons){
+  dock.classList.add('swapping');
+  setTimeout(()=>{
+    dock.innerHTML = '';
+    buttons.forEach(b=>{
+      const btn = document.createElement('button');
+      btn.className = 'btn' + (b.secondary?' secondary':'');
+      btn.textContent = b.label;
+      btn.disabled = !!b.disabled;
+      btn.addEventListener('click', ()=>{ if(volCleanup){ const f=volCleanup; volCleanup=null; f(); } b.onClick(); });
+      dock.appendChild(btn);
+    });
+    dock.classList.remove('swapping');
+  }, 220);
+}
+function setDockDisabled(disabled){
+  dock.querySelectorAll('button').forEach(b=> b.disabled = disabled);
+}
+function showReading(title){
+  readingTitle.textContent = title;
+  readingLine1.textContent = '';
+  readingLine2.textContent = '';
+  readingPanel.classList.add('show');
+}
+function hideReading(){ readingPanel.classList.remove('show'); }
+
+/* state flags */
+const state = {
+  mixed:false,
+  aluWeighed:false, clayWeighed:false,
+  aluMeasured:false, clayMeasured:false,
+};
+
+/* -------- PHASE 0 : former le mélange -------- */
+setDock([{ label:"Former le mélange", onClick:formMixture }]);
+
+function formMixture(){
+  setDockDisabled(true);
+  /* les boules tombent du haut de l'écran, les plus basses du tas d'abord */
+  const order = [...aluBalls, ...clayBalls].sort((a,b)=>a.userData.dropOrder - b.userData.dropOrder);
+  const stagger = 150;
+  order.forEach((ball, i)=>{
+    setTimeout(()=>{
+      const from = ball.position.clone();
+      const to = ball.userData.homePos;
+      const axis = new THREE.Vector3(Math.random()-0.5, Math.random()-0.5, Math.random()-0.5).normalize();
+      tween(900, (t)=>{
+        ball.position.set(lerp(from.x, to.x, t), lerp(from.y, to.y, t), lerp(from.z, to.z, t));
+        ball.rotateOnAxis(axis, 0.06);
+      }, ()=>{
+        /* petit rebond à l'arrivée */
+        tween(260, (t)=>{ ball.position.y = to.y + Math.sin(t*Math.PI)*0.28; }, ()=>{
+        ball.position.copy(to);
+        if(i === order.length-1){
+          state.mixed = true;
+          flyCameraTo(VIEW_BEAKER.target, VIEW_BEAKER.radius, VIEW_BEAKER.theta, VIEW_BEAKER.phi, 1200, ()=>{
+            setDock([
+              { label:"Peser une boule d'alu", onClick:()=>weigh('alu') },
+              { label:"Peser une boule rose", onClick:()=>weigh('clay'), secondary:true },
+            ]);
+          });
+        }
+        }, (t)=>t);
+      }, (t)=>t*t);
+    }, i*stagger);
+  });
+}
+function fadeOutBox(boxGroup){
+  const mats = boxGroup.children[0].material;
+  tween(700, (t)=>{
+    mats.forEach(m=>{ if(m.opacity!==undefined){ m.transparent=true; m.opacity = lerp(1,0,t); } });
+    boxGroup.position.y = lerp(0, -0.6, t);
+  }, ()=>{ boxGroup.visible = false; });
+}
+
+/* -------- PHASE 1 : peser -------- */
+function weigh(type){
+  setDockDisabled(true);
+  const cfg = type==='alu' ? CFG.alu : CFG.clay;
+  const balls = type==='alu' ? aluBalls : clayBalls;
+  const ball = balls[0];
+  const home = ball.position.clone();
+
+  flyCameraTo(VIEW_BALANCE.target, VIEW_BALANCE.radius, VIEW_BALANCE.theta, VIEW_BALANCE.phi, 900);
+  flyBall(ball, home, balanceRestPosFor(cfg.r), 900, 2.2, ()=>{
+    tween(900, (t, raw)=>{
+      const val = cfg.mass*t;
+      balanceScreenObj.draw(fmtInt(val));
+    }, ()=>{
+      /* léger zoom vers l'écran de la balance pendant 2 s, puis retour */
+      flyCameraTo(VIEW_BALANCE_ZOOM.target, VIEW_BALANCE_ZOOM.radius, VIEW_BALANCE_ZOOM.theta, VIEW_BALANCE_ZOOM.phi, 650, ()=>{
+       wait(2000, ()=>{
+        flyCameraTo(VIEW_BALANCE.target, VIEW_BALANCE.radius, VIEW_BALANCE.theta, VIEW_BALANCE.phi, 650, ()=>{
+      wait(250, ()=>{
+        flyCameraTo(VIEW_BEAKER.target, VIEW_BEAKER.radius, VIEW_BEAKER.theta, VIEW_BEAKER.phi, 900);
+        flyBall(ball, ball.position.clone(), home, 900, 2.0, ()=>{
+          hideReading();
+          balanceScreenObj.draw('0');
+          if(type==='alu'){ state.aluWeighed=true; }
+          else { state.clayWeighed=true; }
+
+          if(state.aluWeighed && state.clayWeighed){
+            setDock([
+              { label:"Volume d'une boule d'alu", onClick:()=>measureVolume('alu') },
+              { label:"Volume d'une boule rose", onClick:()=>measureVolume('clay'), secondary:true },
+            ]);
+          } else {
+            setDock([
+              { label:"Peser une boule d'alu", onClick:()=>weigh('alu'), disabled: state.aluWeighed },
+              { label:"Peser une boule rose", onClick:()=>weigh('clay'), disabled: state.clayWeighed, secondary:true },
+            ]);
+          }
+        });
+      });
+        });
+       });
+      });
+    }, easeOutCubic);
+  });
+}
+
+/* -------- PHASE 2 : mesurer le volume (3D + étiquettes flottantes) -------- */
+const volTags = (function(){
+  const tagI = document.getElementById('tag-vi'), tagF = document.getElementById('tag-vf');
+  const valI = document.getElementById('tag-vi-val'), valF = document.getElementById('tag-vf-val');
+  const lineI = document.getElementById('lead-vi'), lineF = document.getElementById('lead-vf');
+  const dotI = document.getElementById('dot-vi'), dotF = document.getElementById('dot-vf');
+  const svg = document.getElementById('lead-lines');
+  const right = new THREE.Vector3(), p = new THREE.Vector3();
+  const st = { i:null, f:null };          // niveaux (en unités 3D) affichés
+  function makeRing(color){
+    const m = new THREE.Mesh(
+      new THREE.TorusGeometry(CYL_R*0.99, 0.055, 12, 72),
+      new THREE.MeshBasicMaterial({ color, transparent:true, depthTest:false })
+    );
+    m.rotation.x = Math.PI/2;
+    m.renderOrder = 20;
+    m.visible = false;
+    scene.add(m);
+    return m;
+  }
+  const ringI = makeRing(0x22b892), ringF = makeRing(0xf47c4e);
+  function levelY(v){ return 0.28 + volToHeight(v); }
+  function toScreen(side, y){
+    right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+    p.set(CFG.cylinderPos.x, y, CFG.cylinderPos.z).addScaledVector(right, side*CYL_R);
+    p.project(camera);
+    return { x:(p.x+1)/2*container.clientWidth, y:(1-p.y)/2*container.clientHeight };
+  }
+  function place(tag, line, dot, side, y, dy){
+    const s = toScreen(side, y);
+    const w = tag.offsetWidth, h = tag.offsetHeight, W = container.clientWidth;
+    let x = side < 0 ? s.x - 26 - w : s.x + 26;
+    x = Math.max(6, Math.min(W - w - 6, x));
+    const ty = s.y + dy - h/2;
+    tag.style.transform = 'translate(' + x + 'px,' + ty + 'px)';
+    const ax = side < 0 ? x + w : x;
+    line.setAttribute('x1', s.x); line.setAttribute('y1', s.y);
+    line.setAttribute('x2', ax);  line.setAttribute('y2', s.y + dy);
+    dot.setAttribute('cx', s.x); dot.setAttribute('cy', s.y);
+  }
+  return {
+    show(which, v){
+      const y = levelY(v);
+      const ring = which === 'i' ? ringI : ringF;
+      ring.position.set(CFG.cylinderPos.x, y, CFG.cylinderPos.z);
+      ring.visible = true;
+      if(which === 'i'){ st.i = y; valI.textContent = ' = ' + v + ' mL'; tagI.classList.add('show'); svg.classList.add('show-i'); }
+      else { st.f = y; valF.textContent = ' = ' + v + ' mL'; tagF.classList.add('show'); svg.classList.add('show-f'); }
+      this.update();
+    },
+    hide(){
+      st.i = st.f = null;
+      ringI.visible = false; ringF.visible = false;
+      tagI.classList.remove('show'); tagF.classList.remove('show');
+      svg.classList.remove('show-i', 'show-f');
+    },
+    update(){
+      if(st.i !== null) place(tagI, lineI, dotI, -1, st.i, 22);   // à gauche, un peu en dessous
+      if(st.f !== null) place(tagF, lineF, dotF,  1, st.f, -22);  // à droite, un peu au-dessus
+    }
+  };
+})();
+
+const VIEW_WIDE = { target:new THREE.Vector3(0, 2.2, 0), radius:27, theta:0.45, phi:1.08 };
+function stepBack(){
+  setDockDisabled(true);
+  flyCameraTo(VIEW_WIDE.target, VIEW_WIDE.radius, VIEW_WIDE.theta, VIEW_WIDE.phi, 1600, ()=>{
+    const done = ()=> setDock([{ label:"Aller à la vérification →", onClick:()=>{ if(window.showTab) window.showTab('verif'); } }]);
+    if(window.startZombie) window.startZombie(done); else done();
+  });
+}
+
+function measureVolume(type){
+  setDockDisabled(true);
+  const cfg = type==='alu' ? CFG.alu : CFG.clay;
+  const balls = type==='alu' ? aluBalls : clayBalls;
+  const ball = balls[type==='alu'?1:0];
+  const home = ball.position.clone();
+  const vi = Math.round(cfg.volBefore);
+  const vf = Math.round(cfg.volAfter);
+
+  setWaterHeight(volToHeight(vi));
+
+  const dropTarget = new THREE.Vector3(CFG.cylinderPos.x, 0.28 + volToHeight(vi) + 1.6, CFG.cylinderPos.z);
+  const restTarget = new THREE.Vector3(CFG.cylinderPos.x, 0.28 + cfg.r + 0.02, CFG.cylinderPos.z);
+
+  flyCameraTo(VIEW_CYL.target, VIEW_CYL.radius, VIEW_CYL.theta, VIEW_CYL.phi, 900);
+  flyBall(ball, home, dropTarget, 900, 2.4, ()=>{
+    volTags.show('i', vi);
+    wait(900, ()=>{
+      tween(650, (t)=>{ ball.position.y = lerp(dropTarget.y, restTarget.y, t); }, null, (t)=>t*t);
+      wait(260, ()=>{
+        tween(750, (t)=>{ setWaterHeight(lerp(volToHeight(vi), volToHeight(vf), t)); }, ()=>{
+          wait(250, ()=>{
+            volTags.show('f', vf);
+            if(type==='alu'){ state.aluMeasured=true; }
+            else { state.clayMeasured=true; }
+            /* les étiquettes restent jusqu'au prochain clic sur un bouton */
+            volCleanup = ()=>{
+              volTags.hide();
+              const from = ball.position.clone();
+              const up = new THREE.Vector3(CFG.cylinderPos.x, dropTarget.y, CFG.cylinderPos.z);
+              tween(350, (t)=>{ ball.position.lerpVectors(from, up, t); setWaterHeight(lerp(volToHeight(vf), volToHeight(vi), t)); }, ()=>{
+                flyBall(ball, up, home, 800, 2.0);
+              });
+            };
+            if(state.aluMeasured && state.clayMeasured){
+              setDock([{ label:"Reculer la vue", onClick:stepBack }]);
+            } else {
+              setDock([
+                { label:"Volume d'une boule d'alu", onClick:()=>measureVolume('alu'), disabled: state.aluMeasured },
+                { label:"Volume d'une boule rose", onClick:()=>measureVolume('clay'), disabled: state.clayMeasured, secondary:true },
+              ]);
+            }
+          });
+        }, easeOutCubic);
+      });
+    });
+  });
+}
+
+
+/* ============================= RENDER LOOP ============================= */
+function onResize(){
+  const w = container.clientWidth, h = container.clientHeight;
+  if(!w || !h) return;              // onglet caché : on attend qu'il soit affiché
+  const aspect = w/h;
+  camera.aspect = aspect;
+  /* on tall/narrow (portrait phone) screens, a fixed vertical FOV crops the
+     sides badly; widen the FOV as the screen gets narrower so the boxes and
+     beaker stay in frame, capped so it never looks fisheye-distorted */
+  camera.fov = aspect < 1 ? THREE.MathUtils.clamp(45/aspect, 45, 78) : 45;
+  camera.updateProjectionMatrix();
+  /* la page entière est agrandie d'un bloc : on augmente la résolution du rendu d'autant pour rester net */
+  renderer.setPixelRatio(Math.min((window.devicePixelRatio||1) * (window.__appScale||1), 3));
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+window.__manipResize = onResize;
+onResize();
+
+function animate(now){
+  requestAnimationFrame(animate);
+  updateTweens(now);
+  if(manipTab.classList.contains('active')){ renderer.render(scene, camera); volTags.update(); }
+}
+requestAnimationFrame(animate);
+
+} catch(err){
+  showFatalError(err && err.stack ? err.stack : String(err));
+}
+})();
+</script>
+</body>
+</html>
